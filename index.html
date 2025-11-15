@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Colonias de Gatos</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 20px;
+        }
+        .nav-buttons button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-right: 10px;
+        }
+        .nav-buttons button:hover {
+            background-color: #2980b9;
+        }
+
+        /* Vistas de la aplicación */
+        .view {
+            display: none;
+        }
+        .view.active {
+            display: block;
+        }
+
+        /* Lista de gatos */
+        .cat-list {
+            list-style: none;
+            padding: 0;
+        }
+        .cat-list-item {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .cat-list-item:hover {
+            background-color: #dbe0e2;
+        }
+        .cat-list-item h3 {
+            margin: 0;
+            color: #2c3e50;
+        }
+
+        /* Formulario y Detalles */
+        .form-section, .details-section {
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .form-buttons {
+            display: flex;
+            justify-content: space-between;
+        }
+        .form-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+        }
+        .form-buttons .save-btn { background-color: #2ecc71; }
+        .form-buttons .cancel-btn { background-color: #95a5a6; }
+        .form-buttons .delete-btn { background-color: #e74c3c; }
+
+        /* Detalles del gato */
+        .details-section h2 { margin-top: 0; }
+        .details-field {
+            margin-bottom: 10px;
+        }
+        .details-field strong { color: #555; }
+        .history-item {
+            background-color: #ecf0f1;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Gestión de Gatos de Colonia</h1>
+        
+        <div class="nav-buttons">
+            <button id="listBtn">Lista de Gatos</button>
+            <button id="addBtn">Añadir Gato</button>
+        </div>
+
+        <div id="listView" class="view active">
+            <h2>Gatos Registrados</h2>
+            <ul id="catList" class="cat-list">
+                </ul>
+        </div>
+
+        <div id="formView" class="view">
+            <h2 id="formTitle">Añadir Nuevo Gato</h2>
+            <div class="form-section">
+                <form id="catForm">
+                    <input type="hidden" id="catId">
+                    <div class="form-group">
+                        <label for="name">Nombre</label>
+                        <input type="text" id="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="idTag">ID (etiqueta)</label>
+                        <input type="text" id="idTag" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="location">Ubicación</label>
+                        <input type="text" id="location">
+                    </div>
+                    <div class="form-group">
+                        <label for="observation">Observaciones</label>
+                        <textarea id="observation"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="diseases">Enfermedades (separadas por coma)</label>
+                        <input type="text" id="diseases">
+                    </div>
+                    <div class="form-group">
+                        <label for="treatments">Tratamientos (separados por coma)</label>
+                        <input type="text" id="treatments">
+                    </div>
+                    <div class="form-buttons">
+                        <button type="submit" class="save-btn">Guardar</button>
+                        <button type="button" class="cancel-btn" onclick="showView('listView')">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div id="detailsView" class="view">
+            <div class="details-section">
+                <h2 id="detailsName"></h2>
+                <div class="details-field"><strong>ID:</strong> <span id="detailsIdTag"></span></div>
+                <div class="details-field"><strong>Ubicación:</strong> <span id="detailsLocation"></span></div>
+                <div class="details-field"><strong>Observaciones:</strong> <span id="detailsObservation"></span></div>
+                
+                <h3>Historial de Salud</h3>
+                <div id="detailsHealthHistory">
+                    <div class="details-field"><strong>Enfermedades:</strong> <span id="detailsDiseases"></span></div>
+                    <div class="details-field"><strong>Tratamientos:</strong> <span id="detailsTreatments"></span></div>
+                </div>
+
+                <div class="form-buttons" style="margin-top: 20px;">
+                    <button class="edit-btn" onclick="editCat()">Editar</button>
+                    <button class="delete-btn" onclick="deleteCat()">Eliminar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Estado de la aplicación y datos
+        let cats = JSON.parse(localStorage.getItem('colonyCats')) || [];
+        let currentCatId = null;
+
+        // Elementos del DOM
+        const catListElem = document.getElementById('catList');
+        const listView = document.getElementById('listView');
+        const formView = document.getElementById('formView');
+        const detailsView = document.getElementById('detailsView');
+        const catForm = document.getElementById('catForm');
+        const formTitle = document.getElementById('formTitle');
+        const catIdInput = document.getElementById('catId');
+        
+        // Botones de navegación
+        document.getElementById('listBtn').addEventListener('click', () => showView('listView'));
+        document.getElementById('addBtn').addEventListener('click', () => showAddForm());
+
+        // Función de navegación entre vistas
+        function showView(viewId) {
+            document.querySelectorAll('.view').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.getElementById(viewId).classList.add('active');
+            if (viewId === 'listView') {
+                renderCatList();
+            }
+        }
+
+        // CRUD: Leer - Renderizar la lista de gatos
+        function renderCatList() {
+            catListElem.innerHTML = '';
+            if (cats.length === 0) {
+                catListElem.innerHTML = '<p>No hay gatos registrados aún.</p>';
+                return;
+            }
+            cats.forEach(cat => {
+                const item = document.createElement('li');
+                item.classList.add('cat-list-item');
+                item.innerHTML = `
+                    <h3>${cat.name} <small>(ID: ${cat.idTag})</small></h3>
+                    <span>Ubicación: ${cat.location}</span>
+                `;
+                item.addEventListener('click', () => showCatDetails(cat.id));
+                catListElem.appendChild(item);
+            });
+        }
+
+        // CRUD: Crear y Actualizar - Mostrar el formulario
+        function showAddForm() {
+            catForm.reset();
+            catIdInput.value = '';
+            formTitle.textContent = 'Añadir Nuevo Gato';
+            showView('formView');
+        }
+
+        function editCat() {
+            const cat = cats.find(c => c.id === currentCatId);
+            if (cat) {
+                catIdInput.value = cat.id;
+                document.getElementById('name').value = cat.name;
+                document.getElementById('idTag').value = cat.idTag;
+                document.getElementById('location').value = cat.location;
+                document.getElementById('observation').value = cat.observation;
+                document.getElementById('diseases').value = cat.diseases.join(', ');
+                document.getElementById('treatments').value = cat.treatments.join(', ');
+                formTitle.textContent = 'Editar Gato';
+                showView('formView');
+            }
+        }
+
+        // CRUD: Crear y Actualizar - Manejar el envío del formulario
+        catForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+            const id = catIdInput.value ? parseInt(catIdInput.value) : Date.now();
+            const name = document.getElementById('name').value;
+            const idTag = document.getElementById('idTag').value;
+            const location = document.getElementById('location').value;
+            const observation = document.getElementById('observation').value;
+            const diseases = document.getElementById('diseases').value.split(',').map(d => d.trim()).filter(d => d);
+            const treatments = document.getElementById('treatments').value.split(',').map(t => t.trim()).filter(t => t);
+
+            if (catIdInput.value) { // Es una actualización
+                const catIndex = cats.findIndex(c => c.id === id);
+                if (catIndex !== -1) {
+                    cats[catIndex] = { id, name, idTag, location, observation, diseases, treatments };
+                }
+            } else { // Es una creación
+                cats.push({ id, name, idTag, location, observation, diseases, treatments });
+            }
+
+            saveData();
+            showView('listView');
+        });
+
+        // CRUD: Leer - Mostrar detalles del gato
+        function showCatDetails(id) {
+            currentCatId = id;
+            const cat = cats.find(c => c.id === id);
+            if (cat) {
+                document.getElementById('detailsName').textContent = cat.name;
+                document.getElementById('detailsIdTag').textContent = cat.idTag;
+                document.getElementById('detailsLocation').textContent = cat.location;
+                document.getElementById('detailsObservation').textContent = cat.observation || 'Sin observaciones';
+                document.getElementById('detailsDiseases').textContent = cat.diseases.length ? cat.diseases.join(', ') : 'Ninguna';
+                document.getElementById('detailsTreatments').textContent = cat.treatments.length ? cat.treatments.join(', ') : 'Ninguno';
+                showView('detailsView');
+            }
+        }
+
+        // CRUD: Borrar - Eliminar un gato
+        function deleteCat() {
+            if (confirm('¿Estás seguro de que quieres eliminar a este gato?')) {
+                cats = cats.filter(c => c.id !== currentCatId);
+                saveData();
+                showView('listView');
+            }
+        }
+
+        // Función para guardar los datos en LocalStorage
+        function saveData() {
+            localStorage.setItem('colonyCats', JSON.stringify(cats));
+        }
+
+        // Inicializar la aplicación
+        renderCatList();
+    </script>
+</body>
+</html>
